@@ -58,10 +58,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .side small{display:block;color:var(--muted);font-size:15px;margin-top:4px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:var(--muted)}
 .chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
-details.how summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:24px}
-details.how[open] summary{margin-bottom:10px}
-details.how ul{padding-left:20px;margin:0}
-details.how li{margin-bottom:8px}
 
 /* Dashboard */
 .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:20px;margin-top:6px}
@@ -283,14 +279,7 @@ function startScreen(){
   '<button class="side" data-act="start" data-side="US"><span class="flag">United States</span><small>You are the President.</small></button>'+
   '<button class="side" data-act="start" data-side="USSR"><span class="flag">Soviet Union</span><small>You lead the Soviet state and party.</small></button>'+
   '</div>'+
-  '<label class="chk"><input type="checkbox" id="cm"'+(classroom?" checked":"")+'><span>Classroom mode: show a discussion question after each crisis</span></label></section>'+
-  '<details class="card how"><summary>Teacher notes: running it in class</summary><ul>'+
-  '<li><b>Whole-class vote.</b> Project the screen, read the briefing aloud, give groups two minutes to argue, then take a hand vote. Works well with a large class.</li>'+
-  '<li><b>Cabinets of 4–5.</b> Assign roles (Secretary of State or Foreign Minister, defense chief, economic adviser, spokesperson for public or party opinion). The cabinet must agree before it clicks. Put half the cabinets on each side, then compare outcomes.</li>'+
-  '<li><b>Individual play plus debrief.</b> Students play both sides, then use the end-of-game questions as an exit ticket or seminar prompt.</li>'+
-  '<li><b>Government class angle.</b> At each crisis, ask who actually holds the power to decide (President, Congress, Politburo) and how public opinion constrains each leader.</li>'+
-  '<li><b>Timing.</b> About 25–35 minutes per side, plus debrief.</li>'+
-  '<li>The point is not to match history. Effects are simplified, and some are hidden until the choice is made, so students argue from incomplete information, as real leaders did.</li></ul></details>';
+  '<label class="chk"><input type="checkbox" id="cm"'+(classroom?" checked":"")+'><span>Classroom mode: show a discussion question after each crisis</span></label></section>';
   top();
 }
 
