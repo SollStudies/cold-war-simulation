@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinkmanship: A Cold War Decision Simulation</title>
+<meta name="claude:search" content="An interactive classroom simulation of the Cold War, 1947 to 1989. Players lead either the United States or the Soviet Union through eight crises, such as the Berlin Blockade, Korea, Sputnik, the Cuban Missile Crisis and the end of the Cold War, and watch five measures change. A situation-room look with a world tension gauge. Similar to a choose-your-own-adventure or crisis decision game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#e4eaee; --panel:#f4f7f9; --ink:#0f1c27; --muted:#4b5d6b; --line:#b9c6cf;
+  --amber:#9a5b00; --red:#b3261e; --green:#23694a; --blue:#1d4f7a;
+  --btn:#0f1c27; --btn-ink:#f4f7f9; --seg-off:#cfd9df; --hover:#dde6ec;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b141c; --panel:#121f2a; --ink:#e3ebf0; --muted:#98abb8; --line:#26394a;
+    --amber:#f0b04a; --red:#ff6b5e; --green:#5fcf9b; --blue:#7db4e6;
+    --btn:#e3ebf0; --btn-ink:#0b141c; --seg-off:#1d2e3c; --hover:#192a38;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b141c; --panel:#121f2a; --ink:#e3ebf0; --muted:#98abb8; --line:#26394a;
+  --amber:#f0b04a; --red:#ff6b5e; --green:#5fcf9b; --blue:#7db4e6;
+  --btn:#e3ebf0; --btn-ink:#0b141c; --seg-off:#1d2e3c; --hover:#192a38;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 56px}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-weight:700;letter-spacing:.01em;line-height:1.05;margin:0}
+p{margin:0 0 .9em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* Title */
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(54px,15vw,92px);letter-spacing:.005em}
+.hero .sub{font-size:20px;color:var(--muted);margin:8px 0 0}
+.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);padding:2px 10px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:17px;transform:rotate(-2deg);margin-bottom:14px}
+
+/* Panels */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:18px;margin:16px 0}
+.card h2{font-size:30px;margin-bottom:8px}
+.sides{display:grid;gap:12px;margin:12px 0 16px}
+@media(min-width:560px){.sides{grid-template-columns:1fr 1fr}}
+.side{background:var(--bg);border:2px solid var(--ink);border-radius:6px;padding:16px;text-align:left;display:block;width:100%}
+.side:hover{background:var(--hover)}
+.side .flag{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:30px;line-height:1.1}
+.side small{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:16px;color:var(--muted)}
+.chk input{width:20px;height:20px;margin-top:3px;accent-color:var(--blue)}
+details.how summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:24px}
+details.how[open] summary{margin-bottom:10px}
+details.how ul{padding-left:20px;margin:0}
+details.how li{margin-bottom:8px}
+
+/* Dashboard */
+.topbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:20px;margin-top:6px}
+.prog{height:4px;background:var(--seg-off);border-radius:2px;margin:6px 0 14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue)}
+.dash{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+.gauge-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.gauge-head .lbl{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:22px;line-height:1}
+.gauge-head .num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:64px;line-height:.85}
+.segs{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:10px 0 6px}
+.segs i{height:20px;background:var(--seg-off);border-radius:2px}
+.segs i.g{background:var(--green)} .segs i.a{background:var(--amber)} .segs i.r{background:var(--red)}
+.note{font-size:14px;color:var(--muted);margin:0}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.m .ml{display:flex;justify-content:space-between;font-size:15px}
+.m .ml b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:19px}
+.bar{height:8px;background:var(--seg-off);border-radius:4px;overflow:hidden;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--blue);transition:width .5s ease}
+.m.low .bar i{background:var(--red)}
+
+/* Briefing and options */
+.brief{border-left:6px solid var(--amber)}
+.brief .yr{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:22px;color:var(--amber)}
+.brief h2{margin-bottom:10px}
+.q{font-size:28px;margin:22px 0 10px}
+.opts{display:grid;gap:12px}
+.opt{display:block;width:100%;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:6px;padding:14px 16px}
+.opt:hover{border-color:var(--ink);background:var(--hover)}
+.opt strong{display:block;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:25px;line-height:1.1;margin-bottom:4px}
+.opt span{display:block;font-size:16.5px;line-height:1.5}
+
+/* Results */
+.chosen{border-left:6px solid var(--blue)}
+.chosen .tag,.hist .tag{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:20px;color:var(--muted)}
+.chosen h2{font-size:32px;margin:2px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.chip{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:18px;border:1.5px solid currentColor;border-radius:4px;padding:1px 9px}
+.chip.good{color:var(--green)} .chip.bad{color:var(--red)}
+.hist{border-left:6px solid var(--muted)}
+.hist .match{font-weight:600}
+.discuss{background:var(--bg);border:2px dashed var(--blue);border-radius:6px;padding:14px 16px;margin:16px 0}
+.discuss .tag{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:21px;color:var(--blue);display:block;margin-bottom:2px}
+.btn{display:inline-block;background:var(--btn);color:var(--btn-ink);border:0;border-radius:6px;padding:12px 22px;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:22px;margin:4px 8px 4px 0}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:hover{opacity:.88}
+
+/* Ending */
+.end h1{font-size:clamp(44px,12vw,72px);margin:4px 0 10px}
+.end.bad h1{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.35}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;font-size:18px;color:var(--muted)}
+.tablewrap{overflow-x:auto}
+ol.deb{padding-left:22px;margin:0}
+ol.deb li{margin-bottom:10px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media print{.btn{display:none}.card,.dash{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<script>
+(function(){
+"use strict";
+
+var KEYS=["s","i","e","p","t"];
+var NAMES={s:"Security",i:"Influence",e:"Economy",p:"Domestic support",t:"World tension"};
+
+/* fx order: [security, influence, economy, support, tension]. hist:1 marks the option closest to what actually happened. */
+var R=[
+{year:"1947–48",title:"Europe in ruins",
+ US:{sit:"Britain can no longer afford to back Greece and Turkey, and Western Europe is hungry, broke, and cold after the war. Communist parties are winning votes in France and Italy. Congress is wary of new spending. You are the President of the United States.",
+  opts:[
+  {l:"Contain it",d:"Ask Congress for military and economic aid to Greece and Turkey, plus a large recovery program for all of Western Europe.",fx:[8,15,-10,0,8],hist:1,o:"Aid pours in. Western European economies recover and communist parties lose ground, but Moscow denounces the plan as American economic domination."},
+  {l:"Come home",d:"Let Europe sort out its own recovery. Cut taxes and focus on the economy at home.",fx:[-8,-15,8,6,-4],o:"Taxes stay low, but hunger and instability persist across Western Europe, and Soviet-backed parties grow stronger."},
+  {l:"Liberate Eastern Europe",d:"Publicly pledge to push the Soviets out of Eastern Europe and secretly fund resistance movements.",fx:[-3,6,-8,4,18],o:"Moscow reads this as an open threat and tightens its grip on its neighbors. The resistance movements are crushed, and tension climbs."}]},
+ USSR:{sit:"Your armies hold Eastern Europe, but the USSR lost some 27 million people in the war and much of its industry lies in ruins. Washington is offering Marshall Plan aid to Europe, including, on paper, to you. You lead the Soviet Union.",
+  opts:[
+  {l:"Build a buffer",d:"Refuse Marshall aid, order your satellites to do the same, and install loyal communist governments across Eastern Europe.",fx:[12,8,-8,2,10],hist:1,o:"A ring of satellite states forms a security buffer. But it must be propped up, it drains Soviet resources, and it convinces Western leaders that you are expansionist."},
+  {l:"Join the talks",d:"Accept the invitation to Marshall Plan talks to get reconstruction money.",fx:[-8,-6,12,4,-5],o:"Aid could rebuild your economy, but it means opening your books to Western inspectors. Hardliners warn that you are inviting capitalism into your sphere, and some neighbors may drift West."},
+  {l:"Export revolution",d:"Back communist parties and strikes in France and Italy to destabilize the West.",fx:[0,10,-6,0,14],o:"Strikes shake France and Italy, but the Marshall Plan and local opposition blunt the effort, and Western governments unite more tightly against you."}]},
+ hist:"In March 1947 President Truman asked Congress for $400 million to aid Greece and Turkey (the Truman Doctrine). The Marshall Plan then sent roughly $13 billion to Western Europe. The USSR rejected the plan, pressured Eastern European countries to refuse it, and created the Cominform (1947) and Comecon (1949) to bind its bloc together. The U.S. policy of containment was born.",
+ disc:"Containment was meant to be defensive. Why might it have looked aggressive from Moscow? Whose actions made the other side’s fears come true?"},
+
+{year:"1948–49",title:"Blockade of Berlin",
+ US:{sit:"Berlin lies 100 miles inside Soviet-occupied East Germany. After the Western Allies merge their zones and issue a new currency, the Soviets cut every road, rail line, and canal into West Berlin. Two million civilians have only weeks of food and coal. Your generals disagree on what to do.",
+  opts:[
+  {l:"Airlift",d:"Supply the city entirely by air, with food, fuel, and medicine, for as long as it takes.",fx:[4,12,-6,8,8],hist:1,o:"Planes land every few minutes, around the clock. West Berlin holds, and the world sees American resolve without a shot fired."},
+  {l:"Armed convoy",d:"Send an armored column down the highway to force the blockade open.",fx:[-4,4,-4,2,28],o:"Soviet troops could stop the convoy or fire on it, and either would risk the war nobody wants. Your allies are furious that you gambled on a first shot."},
+  {l:"Withdraw",d:"Pull out of West Berlin to avoid a confrontation.",fx:[-12,-20,4,-8,-10],o:"Tension eases, but Berliners and your allies feel abandoned, and every other ally wonders whether your promises are worth anything."}]},
+ USSR:{sit:"You fear a strong, separate West German state allied with the West. West Berlin, a Western enclave deep inside your zone, is a thorn and an opportunity. Cutting off access might force the Allies out of the city entirely.",
+  opts:[
+  {l:"Hold the blockade",d:"Keep every road, rail line, and canal closed and wait for the West to give in.",fx:[0,-10,-6,0,10],hist:1,o:"The Western airlift keeps Berlin alive through the winter. Your blockade makes you look like a bully and pushes the West toward a permanent military alliance."},
+  {l:"Quietly negotiate",d:"Seek a face-saving deal to lift the blockade in exchange for talks on Germany.",fx:[-4,0,4,0,-12],o:"Tension drops, but some in your government see weakness, and the Western Allies move ahead with a West German state anyway."},
+  {l:"Harass the airlift",d:"Jam radios, buzz cargo planes with fighters, and threaten to shoot down aircraft in the air corridors.",fx:[-2,-8,-4,0,25],o:"One misjudged shot could start a war. The Allies reinforce the airlift with more planes and move bombers to Britain."}]},
+ hist:"The Berlin Airlift ran from June 1948 to May 1949 and delivered roughly 2.3 million tons of supplies. The Soviets lifted the blockade in May 1949. The crisis led to the creation of NATO (April 1949) and the formal split of Germany into West Germany and East Germany. No shots were fired between the superpowers.",
+ disc:"Neither side fired first. What does the Berlin crisis tell us about how the Cold War was fought, and why it stayed “cold”?"},
+
+{year:"1950–53",title:"War in Korea",
+ US:{sit:"North Korean armies cross the 38th parallel and drive South Korea’s forces into a small corner around Pusan. Your advisers believe Moscow is behind it. Your military has shrunk since 1945, but a new policy paper, NSC-68, urges a massive buildup. You must decide how far to go.",
+  opts:[
+  {l:"Limited war",d:"Lead a UN force to defend South Korea and restore the old border, without attacking China or the USSR.",fx:[6,10,-8,-4,10],hist:1,o:"The line is held after bloody fighting. The war drags into a stalemate, but you avoid a wider war and send a signal to allies in Asia and Europe."},
+  {l:"Roll it back",d:"Drive north to unify Korea, and keep atomic weapons on the table if China intervenes.",fx:[-4,4,-10,-6,30],o:"China enters the war in force and your army is thrown back. Your commanders argue for striking China, and your allies fear you will start World War III."},
+  {l:"Stay out",d:"Korea is too remote. Protect Japan and focus on Europe.",fx:[-8,-18,4,4,-8],o:"South Korea falls. Allies in Asia doubt your word, and critics at home accuse you of “losing” another country to communism."}]},
+ USSR:{sit:"Kim Il-sung asks for your approval to invade South Korea, promising a quick victory. Communist forces just won in China, and you suspect the Americans will not fight for Korea. Mao is watching to see how you treat the revolution.",
+  opts:[
+  {l:"Approve and supply",d:"Give the green light, send weapons and advisers, and keep Soviet involvement quiet.",fx:[4,10,-8,0,14],hist:1,o:"North Korea nearly wins, until the UN intervenes and China sends hundreds of thousands of troops. The war becomes a bloody stalemate, and the U.S. rearms rapidly and keeps forces in Asia and Europe."},
+  {l:"Refuse",d:"Tell Kim to wait. Avoid giving the Americans a reason to confront you.",fx:[0,-12,6,0,-6],o:"Kim turns to Mao for help instead. You look timid to communist allies, and Beijing, not Moscow, gains influence in Asia."},
+  {l:"Intervene openly",d:"Send Soviet troops and air power openly to guarantee victory.",fx:[-6,4,-12,0,35],o:"A direct clash with American forces risks the nuclear war you cannot afford. Your leaders scramble to keep the situation from spiraling."}]},
+ hist:"The Korean War lasted from June 1950 to July 1953. More than 30,000 Americans were killed, and millions of Koreans died. Truman fired General MacArthur in 1951 for pushing to widen the war. The armistice left the border near the 38th parallel, and U.S. defense spending soared. Soviet pilots secretly flew combat missions. The war made the Cold War global.",
+ disc:"Americans called it a “police action.” Is a limited war really limited for the people who fight and live in it? Why did the superpowers fight through other countries?"},
+
+{year:"1957",title:"Sputnik and the missile gap",
+ US:{sit:"In October 1957 the USSR launches Sputnik, the first artificial satellite. Newspapers call it a “Red Moon.” If the Soviets can launch a satellite, they may be able to put a warhead on an intercontinental missile. Congress and the public are alarmed, but you also want to hold the line on spending.",
+  opts:[
+  {l:"Science race",d:"Create a space agency and fund science, math, and foreign-language education.",fx:[6,10,-6,8,4],hist:1,o:"NASA is created and federal money flows into schools and universities. It is costly, but it builds long-term strength in technology and education."},
+  {l:"Missile crash program",d:"Rush new missiles and bombers into production and expand the nuclear arsenal.",fx:[10,4,-12,4,16],o:"Your arsenal grows quickly, and so does the Soviet response. The budget swells, and each side’s buildup makes the other feel less secure."},
+  {l:"Downplay it",d:"Call Sputnik a stunt, keep budgets balanced, and avoid panic.",fx:[-8,-10,6,-6,-2],o:"The budget stays balanced, but critics say you are asleep at the switch, and the Soviets keep scoring headline victories."}]},
+ USSR:{sit:"Sputnik shocks the world and hands you a propaganda triumph. Your rocket program is real, but you have only a handful of working long-range missiles. Meanwhile, your people still lack housing, food, and consumer goods.",
+  opts:[
+  {l:"Space spectaculars",d:"Pour resources into more “firsts” and claim that socialism is winning the future.",fx:[4,14,-8,6,8],hist:1,o:"Laika, Gagarin, and more firsts boost your prestige abroad and pride at home, but they cost enormous sums that your economy struggles to afford."},
+  {l:"Missile bluff",d:"Boast of mass-producing missiles and use the threat to bully the West over Berlin.",fx:[4,6,-4,0,20],o:"A “missile gap” panic grips Washington for a time. But spy flights and satellites soon expose the bluff, and the U.S. builds up even faster."},
+  {l:"Pivot to the people",d:"Shift resources toward housing, food, and consumer goods.",fx:[-6,-4,10,10,-6],o:"Citizens are happier and the economy gets a lift, but military leaders say you are leaving the Soviet Union exposed."}]},
+ hist:"Sputnik launched on October 4, 1957. Congress passed the National Defense Education Act and NASA was created in 1958. The feared “missile gap” turned out not to exist: the U.S. actually had far more nuclear weapons than the USSR. The Soviets sent Yuri Gagarin into orbit in April 1961, and the U.S. landed on the Moon in 1969.",
+ disc:"A satellite about the size of a beach ball changed American schools. How did fear, and not just competition, drive policy? Does it matter whether the “missile gap” was real if people believed it?"},
+
+{year:"1962",title:"The Cuban Missile Crisis",
+ US:{sit:"U-2 spy photographs show Soviet nuclear missile sites under construction in Cuba, 90 miles from Florida. Within days they could be ready to fire. Your military chiefs urge air strikes followed by an invasion. You have days, not weeks.",
+  opts:[
+  {l:"Quarantine and talk",d:"Order a naval quarantine of Cuba, demand the missiles be removed, and open a back channel to Moscow.",fx:[4,10,-2,8,12],hist:1,o:"Soviet ships stop short of the line. After thirteen tense days, Moscow agrees to withdraw the missiles. You pledge not to invade Cuba and secretly agree to remove U.S. missiles from Turkey."},
+  {l:"Strike and invade",d:"Bomb the missile sites and invade Cuba.",fx:[-6,-4,-6,0,45],o:"Soviet forces in Cuba actually have tactical nuclear weapons. An invasion could escalate beyond anyone’s control."},
+  {l:"Do nothing",d:"Accept the missiles as a fact of life and rely on deterrence.",fx:[-14,-16,0,-12,-10],o:"Tension drops for now, but allies and critics see surrender. Soviet missiles in Cuba could reach much of the U.S. within minutes."}]},
+ USSR:{sit:"You placed missiles in Cuba to protect Fidel Castro’s revolution and to narrow the gap with America, which has missiles in Turkey aimed at you. Now the American president has announced a naval quarantine and demands removal. Your ships are nearing the line.",
+  opts:[
+  {l:"Blink",d:"Offer to remove the missiles in exchange for a pledge not to invade Cuba and a secret deal on the U.S. missiles in Turkey.",fx:[0,-4,0,0,-18],hist:1,o:"The crisis ends. Critics at home call it a humiliation, but you have avoided nuclear war and secured Cuba’s protection."},
+  {l:"Hold firm",d:"Run the quarantine and keep building the missile sites.",fx:[-4,2,-4,0,30],o:"Every hour raises the chance of a clash at sea or an accident. Your forces in Cuba hold weapons and orders that could outrun your control."},
+  {l:"Escalate",d:"Shoot down American spy planes and threaten Berlin.",fx:[-10,-4,-6,0,45],o:"One shot-down plane leads to demands for retaliation. Neither side can fully control events anymore."}]},
+ hist:"The crisis lasted October 16–28, 1962. On “Black Saturday,” October 27, a U-2 was shot down over Cuba and its pilot, Major Rudolf Anderson, was killed. Aboard Soviet submarine B-59, officer Vasili Arkhipov reportedly refused to approve a nuclear torpedo launch. The U.S. quietly removed its missiles from Turkey in 1963. A Moscow–Washington hotline and the Limited Test Ban Treaty followed.",
+ disc:"How much of the outcome came from skill, and how much from luck? Why did both sides build a hotline and sign a test ban afterward?"},
+
+{year:"1965–68",title:"Dominoes and spheres of influence",
+ US:{sit:"South Vietnam’s government is collapsing under pressure from the Viet Cong and North Vietnam. After the Gulf of Tonkin incident, Congress has given you broad war powers. Your advisers warn of a “domino effect”: if Vietnam falls, all of Southeast Asia could follow.",
+  opts:[
+  {l:"Escalate",d:"Send large numbers of ground troops and begin sustained bombing of North Vietnam.",fx:[0,-8,-14,-16,14],hist:1,o:"More than half a million U.S. troops are in Vietnam by 1968. The Tet Offensive shocks the public, protests grow, inflation rises, and a “credibility gap” opens between you and the voters."},
+  {l:"Advise and assist",d:"Limit the U.S. role to training and supplying South Vietnam, and push for negotiations.",fx:[-4,-6,-4,4,4],o:"Costs and casualties stay lower, but South Vietnam struggles, and hawks accuse you of weakness against communism."},
+  {l:"Negotiate neutrality",d:"Seek a settlement that neutralizes Vietnam and begin withdrawing.",fx:[-8,-14,6,-4,-6],o:"Communist forces gain, and allies doubt U.S. credibility. But you avoid a costly war, and critics in Congress call it appeasement."}]},
+ USSR:{sit:"Czechoslovakia’s new leader, Alexander Dubček, promises “socialism with a human face”: less censorship and more freedom. Hardline leaders in East Germany and Poland fear the reforms will spread. Meanwhile, the U.S. is bogged down in Vietnam, and China is feuding with you.",
+  opts:[
+  {l:"Send in the tanks",d:"Invade with Warsaw Pact forces, remove the reformers, and declare that the bloc has a right to intervene to protect socialism.",fx:[8,-14,-4,0,10],hist:1,o:"Order is restored, but communist parties around the world are alienated and Western opinion hardens. Eastern Europeans learn that reform from within is off the table."},
+  {l:"Tolerate reforms",d:"Pressure Dubček but let his experiment continue.",fx:[-8,4,0,6,-4],o:"Reform continues, and other bloc leaders ask why they cannot do the same. Hardliners at home call you soft."},
+  {l:"Threats and sanctions",d:"Use troop exercises and economic pressure to force Prague to back down, without invading.",fx:[-2,-6,-4,0,4],o:"Prague stalls but does not submit. Stuck in the middle, you will have to choose sooner or later."}]},
+ hist:"U.S. troop levels in Vietnam peaked at about 536,000 in 1968–69, and the Tet Offensive (January 1968) turned many Americans against the war. The U.S. withdrew under the Paris Peace Accords (1973), Saigon fell in April 1975, and roughly 58,000 Americans died. On August 20–21, 1968, Warsaw Pact troops invaded Czechoslovakia and ended the Prague Spring. The “Brezhnev Doctrine” justified intervention in other socialist states.",
+ disc:"Both superpowers used force to defend their spheres of influence. What was similar about Vietnam and Prague, and what was different? How did each action affect the leader’s moral authority?"},
+
+{year:"1972–75",title:"Détente",
+ US:{sit:"The arms race costs billions, the Vietnam War has drained your credibility, and China and the USSR are bitter rivals. An opening exists to reshape the Cold War.",
+  opts:[
+  {l:"Détente",d:"Visit Beijing and Moscow, sign arms limits, and link trade to good behavior.",fx:[4,10,6,8,-18],hist:1,o:"Your trips to Beijing and Moscow make headlines. Arms limits cap the missile race, and playing the two communist giants against each other strengthens your hand."},
+  {l:"Pressure for concessions",d:"Keep expanding your arsenal until the Soviets give ground first.",fx:[6,-2,-8,0,10],o:"Your arsenal grows, but Moscow does not budge. It builds more, too. The cost climbs, and so does the danger."},
+  {l:"Ideological crusade",d:"Reject deals with a rival you call godless and campaign for freedom behind the Iron Curtain.",fx:[0,-6,-8,-2,14],o:"Your hard line pleases some voters, but allies who prefer negotiation complain, and China is left free to play both sides."}]},
+ USSR:{sit:"Your leaders want parity with the U.S. and respect from it, and your economy needs Western grain and technology. The U.S. is now courting China, your rival in the communist world.",
+  opts:[
+  {l:"Détente",d:"Sign arms-control treaties, welcome trade deals, and seek recognition of postwar borders.",fx:[2,6,8,4,-16],hist:1,o:"SALT I, the ABM Treaty, and Western grain deals ease the pressure. Later, the Helsinki Accords recognize Europe’s borders but also include human-rights language that dissidents turn into a tool."},
+  {l:"Race for superiority",d:"Build more missiles and ships to outmatch the West.",fx:[8,-4,-12,-4,12],o:"Military strength grows, but your economy, already slowing, takes a hit."},
+  {l:"Talk peace, push in the Third World",d:"Negotiate arms limits while backing allies in Africa and the Middle East.",fx:[0,10,-6,0,10],o:"You win allies in Angola and Ethiopia, but Americans see a double standard, and détente sours."}]},
+ hist:"President Nixon visited Beijing in February 1972 and Moscow in May 1972, where the SALT I agreement and the ABM Treaty were signed. The Helsinki Accords (1975) recognized postwar borders and included human-rights provisions. Détente collapsed by the end of the 1970s over Soviet activity in Africa, human rights, and the Soviet invasion of Afghanistan in 1979.",
+ disc:"Why would two rivals sign agreements limiting their own weapons? Did détente end the Cold War, or just manage it?"},
+
+{year:"1985–89",title:"The Cold War ends",
+ US:{sit:"Mikhail Gorbachev, the new Soviet leader, proposes deep arms cuts and talks of reform. You spent the early 1980s rebuilding U.S. military strength, and your own hardliners distrust him. The Soviet economy is struggling, and Eastern Europe is restless.",
+  opts:[
+  {l:"Engage and verify",d:"Negotiate with Gorbachev, but demand inspections: “trust, but verify.”",fx:[6,12,4,8,-20],hist:1,o:"Summits produce an agreement eliminating an entire class of nuclear missiles. Trust grows, and so does the pressure on Moscow to reform."},
+  {l:"Stay skeptical",d:"Keep building up and refuse deals until the Soviets change first.",fx:[4,0,-10,0,10],o:"Your buildup continues, but opportunities slip, and Moscow’s hardliners point to your stance to argue against reform."},
+  {l:"Go for the knockout",d:"Refuse talks and squeeze the Soviet economy to force a collapse.",fx:[0,4,-12,-2,22],o:"A cornered, nuclear-armed rival could lash out. Hardliners use your stance to block Gorbachev’s reforms."}]},
+ USSR:{sit:"You are the new General Secretary. The war in Afghanistan is a costly quagmire, oil prices are falling, the economy is stagnant, and the arms race is draining your resources. Eastern Europe is restless.",
+  opts:[
+  {l:"Reform and reduce",d:"Launch glasnost and perestroika, cut arms, leave Afghanistan, and let Eastern Europeans choose their own path.",fx:[-10,8,4,4,-22],hist:1,o:"The Cold War thaws, but the reforms unleash forces you cannot control: nationalism in the republics, the collapse of Eastern bloc governments in 1989, and eventually the Soviet Union itself."},
+  {l:"Crack down",d:"Restore discipline, keep troops in Afghanistan and Eastern Europe, and demand sacrifice.",fx:[4,-10,-12,-12,12],o:"You get short-term order, but your people are tired and the economy sinks further. The arms race goes on."},
+  {l:"Slow, controlled reform",d:"Tweak the economy but keep all political control.",fx:[0,-2,-4,-4,2],o:"It is too little for reformers and too much for hardliners. The economy keeps sliding while the problems pile up."}]},
+ hist:"Mikhail Gorbachev took power in March 1985. The INF Treaty (December 1987) eliminated an entire class of nuclear missiles. Soviet troops finished leaving Afghanistan in February 1989. Communist governments across Eastern Europe fell in 1989, and the Berlin Wall opened on November 9, 1989. The Soviet Union dissolved in December 1991.",
+ disc:"Who or what ended the Cold War: American pressure, Gorbachev’s reforms, economic decline, or the people of Eastern Europe? Which evidence best supports your answer?"}
+];
+
+var G=null, classroom=true;
+var app=document.getElementById("app");
+
+function clamp(v){return Math.max(0,Math.min(100,v));}
+function sideName(){return G.side==="US"?"United States":"Soviet Union";}
+function top(){window.scrollTo(0,0);}
+
+/* ---------- Dashboard ---------- */
+function dash(){
+  var t=G.st.t, filled=Math.round(t/5), segs="";
+  for(var n=0;n<20;n++){
+    var c=n<filled?(n<8?"g":n<14?"a":"r"):"";
+    segs+='<i class="'+c+'"></i>';
+  }
+  var four="";
+  ["s","i","e","p"].forEach(function(k){
+    var v=G.st[k];
+    four+='<div class="m'+(v<=25?" low":"")+'"><div class="ml"><span>'+NAMES[k]+'</span><b>'+v+'</b></div><div class="bar"><i style="width:'+v+'%"></i></div></div>';
+  });
+  return '<section class="dash" aria-label="Status">'+
+    '<div class="gauge-head"><span class="lbl">World tension</span><span class="num">'+t+'</span></div>'+
+    '<div class="segs" role="img" aria-label="World tension '+t+' out of 100">'+segs+'</div>'+
+    '<p class="note">At 100, the simulation ends in nuclear war.</p>'+
+    '<div class="four">'+four+'</div></section>';
+}
+
+/* ---------- Screens ---------- */
+function startScreen(){
+  app.innerHTML=
+  '<header class="hero"><div class="stamp">Classified: exercise only</div>'+
+  '<h1>Brinkmanship</h1><p class="sub">A Cold War decision simulation, 1947–1989</p></header>'+
+  '<section class="card"><p>You lead a superpower. Across eight crises, you choose your response, then see how it changes your nation’s security, influence, economy, and support at home, and how close the world comes to the brink. Afterward you see what real leaders actually did.</p>'+
+  '<h2>Choose your side</h2>'+
+  '<div class="sides">'+
+  '<button class="side" data-act="start" data-side="US"><span class="flag">United States</span><small>You are the President.</small></button>'+
+  '<button class="side" data-act="start" data-side="USSR"><span class="flag">Soviet Union</span><small>You lead the Soviet state and party.</small></button>'+
+  '</div>'+
+  '<label class="chk"><input type="checkbox" id="cm"'+(classroom?" checked":"")+'><span>Classroom mode: show a discussion question after each crisis</span></label></section>'+
+  '<details class="card how"><summary>Teacher notes: running it in class</summary><ul>'+
+  '<li><b>Whole-class vote.</b> Project the screen, read the briefing aloud, give groups two minutes to argue, then take a hand vote. Works well with a large class.</li>'+
+  '<li><b>Cabinets of 4–5.</b> Assign roles (Secretary of State or Foreign Minister, defense chief, economic adviser, spokesperson for public or party opinion). The cabinet must agree before it clicks. Put half the cabinets on each side, then compare outcomes.</li>'+
+  '<li><b>Individual play plus debrief.</b> Students play both sides, then use the end-of-game questions as an exit ticket or seminar prompt.</li>'+
+  '<li><b>Government class angle.</b> At each crisis, ask who actually holds the power to decide (President, Congress, Politburo) and how public opinion constrains each leader.</li>'+
+  '<li><b>Timing.</b> About 25–35 minutes per side, plus debrief.</li>'+
+  '<li>The point is not to match history. Effects are simplified, and some are hidden until the choice is made, so students argue from incomplete information, as real leaders did.</li></ul></details>';
+  top();
+}
+
+function roundScreen(){
+  var r=R[G.r], s=r[G.side];
+  var opts=s.opts.map(function(o,i){
+    return '<button class="opt" data-act="pick" data-i="'+i+'"><strong>'+o.l+'</strong><span>'+o.d+'</span></button>';
+  }).join("");
+  app.innerHTML=
+  '<div class="topbar"><span>'+sideName()+'</span><span>Crisis '+(G.r+1)+' of '+R.length+'</span></div>'+
+  '<div class="prog"><i style="width:'+(G.r/R.length*100)+'%"></i></div>'+
+  dash()+
+  '<section class="card brief"><div class="yr">'+r.year+'</div><h2>'+r.title+'</h2><p>'+s.sit+'</p></section>'+
+  '<h3 class="q">What do you do?</h3><div class="opts">'+opts+'</div>';
+  top();
+}
+
+function chips(prev){
+  return KEYS.map(function(k){
+    var d=G.st[k]-prev[k]; if(d===0) return "";
+    var good=(k==="t")?d<0:d>0;
+    return '<span class="chip '+(good?"good":"bad")+'">'+NAMES[k]+" "+(d>0?"+":"−")+Math.abs(d)+'</span>';
+  }).join("");
+}
+
+function resultScreen(){
+  var r=R[G.r], s=r[G.side], L=G.last, o=s.opts[L.i], h=s.opts[L.h];
+  var matchTxt=L.i===L.h?"You made the same call that history’s leaders did.":"History’s leaders chose differently: “"+h.l+".”";
+  var more=G.r===R.length-1||G.over;
+  app.innerHTML=
+  '<div class="topbar"><span>'+sideName()+'</span><span>Crisis '+(G.r+1)+' of '+R.length+'</span></div>'+
+  '<div class="prog"><i style="width:'+((G.r+1)/R.length*100)+'%"></i></div>'+
+  dash()+
+  '<section class="card chosen"><div class="tag">'+r.year+': '+r.title+'. You chose</div><h2>'+o.l+'</h2><p>'+o.o+'</p><div class="chips">'+chips(L.prev)+'</div></section>'+
+  '<section class="card hist"><div class="tag">What really happened</div><p class="match">'+matchTxt+'</p><p>'+r.hist+'</p></section>'+
+  (classroom?'<div class="discuss"><span class="tag">Discuss</span>'+r.disc+'</div>':'')+
+  '<button class="btn" data-act="next">'+(more?"See your outcome":"Next crisis")+'</button>';
+  top();
+}
+
+function ending(){
+  var s=G.st;
+  if(G.over==="war") return {bad:1,t:"Nuclear war",x:"Tension hit the breaking point and the simulation ends here. In real history, leaders and officers stepped back from the brink more than once, including in 1962 and 1983. Which of your choices pushed tension up fastest?"};
+  if(G.over==="econ") return {bad:1,t:"Economic collapse",x:"Your economy could no longer pay for the competition. Historians argue that economic strain was central to the Soviet collapse, and that it shaped American choices too, such as inflation during the Vietnam War."};
+  if(G.over==="legit") return {bad:1,t:G.side==="US"?"Voters turn against you":"Loss of legitimacy",x:G.side==="US"?"Support at home has run out. Leaders in a democracy cannot sustain a long conflict without public consent, as Vietnam showed.":"Elites and ordinary citizens have lost faith in the leadership. Soviet leaders relied on loyalty and fear, and both can wear thin."};
+  var avg=(s.s+s.i+s.e+s.p)/4;
+  if(s.t>=70) return {t:"Edge of the abyss",x:"You made it through, but tension never fell far from the breaking point. History may have been lucky, and so were you."};
+  if(avg>=60&&s.t<=40) return {t:"Strategic success",x:"You protected your nation’s interests and kept the world away from the brink. Check the log below: did you get there by matching history or by taking a different path?"};
+  if(avg>=45) return {t:"Survivor",x:"You came through the Cold War with mixed results, as many real leaders did. Every choice traded one kind of strength for another."};
+  return {t:"Strained superpower",x:"You avoided catastrophe, but the long competition left your country weaker than when it started."};
+}
+
+function endScreen(){
+  var e=ending(), matches=G.log.filter(function(x){return x.match;}).length;
+  var rows=G.log.map(function(x){
+    return '<tr><td>'+x.year+'</td><td>'+x.pick+'</td><td>'+(x.match?"Same choice":x.hist)+'</td></tr>';
+  }).join("");
+  var other=G.side==="US"?"Soviet Union":"United States";
+  app.innerHTML=
+  '<div class="topbar"><span>'+sideName()+'</span><span>Final report</span></div>'+
+  '<section class="card end'+(e.bad?" bad":"")+'"><h1>'+e.t+'</h1><p>'+e.x+'</p></section>'+
+  dash()+
+  '<section class="card"><h2>Your decisions</h2><p>You matched the historical choice in '+matches+' of '+G.log.length+' crises. Matching history is not the goal: historians still debate whether real leaders chose well.</p>'+
+  '<div class="tablewrap"><table><thead><tr><th>Crisis</th><th>You chose</th><th>History chose</th></tr></thead><tbody>'+rows+'</tbody></table></div></section>'+
+  '<section class="card"><h2>Debrief questions</h2><ol class="deb">'+
+  '<li>Which decision was hardest? What information did you wish you had?</li>'+
+  '<li>Where did you trade security for tension, or economic strength for influence? Do you see a pattern?</li>'+
+  '<li>Compare your path with the historical one. Why might real leaders have chosen differently from you?</li>'+
+  '<li>Play the other side. What did you misjudge about how your rival saw your moves?</li></ol></section>'+
+  '<button class="btn" data-act="start" data-side="'+(G.side==="US"?"USSR":"US")+'">Play as the '+other+'</button>'+
+  '<button class="btn alt" data-act="title">Back to start</button>';
+  top();
+}
+
+/* ---------- Game logic ---------- */
+function begin(side){
+  G={side:side,r:0,st:{s:50,i:50,e:60,p:60,t:15},log:[],over:null,last:null};
+  roundScreen();
+}
+
+function pick(i){
+  var r=R[G.r], opts=r[G.side].opts, o=opts[i];
+  var prev={s:G.st.s,i:G.st.i,e:G.st.e,p:G.st.p,t:G.st.t};
+  KEYS.forEach(function(k,j){G.st[k]=clamp(G.st[k]+o.fx[j]);});
+  var h=0; opts.forEach(function(x,j){if(x.hist) h=j;});
+  G.log.push({year:r.year,pick:o.l,hist:opts[h].l,match:i===h});
+  if(G.st.t>=100) G.over="war";
+  else if(G.st.e<=0) G.over="econ";
+  else if(G.st.p<=0) G.over="legit";
+  G.last={i:i,h:h,prev:prev};
+  resultScreen();
+}
+
+function next(){
+  if(G.over||G.r===R.length-1){endScreen();return;}
+  G.r++; roundScreen();
+}
+
+app.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-act]"); if(!b) return;
+  var a=b.getAttribute("data-act");
+  if(a==="start"){
+    var cm=document.getElementById("cm"); if(cm) classroom=cm.checked;
+    begin(b.getAttribute("data-side"));
+  } else if(a==="pick"){ pick(parseInt(b.getAttribute("data-i"),10)); }
+  else if(a==="next"){ next(); }
+  else if(a==="title"){ startScreen(); }
+});
+
+startScreen();
+})();
+</script>
+</body>
+</html>
